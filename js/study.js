@@ -21,6 +21,13 @@
   let pinTimer;
   let pendingPin;
   let rejectionTimer;
+  let pendingFeedback;
+  let feedback;
+  let fadeTimer;
+  let removeTimer;
+  const rows = new Map();
+  const studyPanel = list.closest('aside');
+  const listHeader = studyPanel.querySelector('.target-panel-head');
   const embedded = document.createElementNS(svg.namespaceURI, 'g');
   embedded.classList.add('embedded-pins');
   embedded.setAttribute('aria-hidden', 'true');
@@ -46,6 +53,90 @@
     output.replaceChildren(title, `${item.bone} · ${item.descriptor}`);
   }
 
+  function clearJabFeedback() {
+    clearTimeout(fadeTimer);
+    clearTimeout(removeTimer);
+    feedback?.tag.remove();
+    feedback?.row?.classList.remove('jab-highlight');
+    feedback = null;
+    study.textContent = '';
+  }
+
+  function positionJabTooltip() {
+    if (!feedback) return;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const { x, y, tag } = feedback;
+    const point = new DOMPoint(x, y).matrixTransform(matrix);
+    const plateBounds = canvas.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const left = Math.max(plateBounds.left, viewport?.offsetLeft ?? 0) + 5;
+    const top = Math.max(plateBounds.top, viewport?.offsetTop ?? 0) + 5;
+    const right = Math.min(plateBounds.right, (viewport?.offsetLeft ?? 0) + (viewport?.width ?? document.documentElement.clientWidth)) - 5;
+    const bottom = Math.min(plateBounds.bottom, (viewport?.offsetTop ?? 0) + (viewport?.height ?? document.documentElement.clientHeight)) - 5;
+    if (right <= left || bottom <= top || point.x < left - 5 || point.x > right + 5 ||
+        point.y < top - 5 || point.y > bottom + 5) {
+      tag.style.visibility = 'hidden';
+      return;
+    }
+    tag.style.maxWidth = `min(240px, 54%, ${right - left}px)`;
+    const width = tag.offsetWidth;
+    const height = tag.offsetHeight;
+    const gap = 10;
+    const positions = [
+      [point.x + gap, point.y - gap - height],
+      [point.x - gap - width, point.y - gap - height],
+      [point.x + gap, point.y + gap],
+      [point.x - gap - width, point.y + gap],
+    ];
+    const overflow = ([px, py]) => Math.max(0, left - px) + Math.max(0, px + width - right) +
+      Math.max(0, top - py) + Math.max(0, py + height - bottom);
+    const [px, py] = positions.reduce((best, candidate) => overflow(candidate) < overflow(best) ? candidate : best);
+    tag.style.left = `${Math.max(left, Math.min(right - width, px)) - plateBounds.left}px`;
+    tag.style.top = `${Math.max(top, Math.min(bottom - height, py)) - plateBounds.top}px`;
+    tag.style.visibility = height <= bottom - top ? '' : 'hidden';
+  }
+
+  function showJabTooltip(x, y, { title, subtitle }, row) {
+    clearJabFeedback();
+    const tag = document.createElement('div');
+    tag.className = 'jab-tooltip';
+    tag.setAttribute('aria-hidden', 'true');
+    const heading = document.createElement('strong');
+    heading.textContent = `☠ ${title}`;
+    tag.append(heading, subtitle);
+    canvas.append(tag);
+    feedback = { x, y, tag, row };
+    positionJabTooltip();
+
+    if (row) {
+      row.classList.add('jab-highlight');
+      const bounds = row.getBoundingClientRect();
+      const top = listHeader.getBoundingClientRect().bottom;
+      const viewport = window.visualViewport;
+      const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? document.documentElement.clientHeight);
+      const bottom = Math.min(viewportBottom, studyPanel.getBoundingClientRect().top + studyPanel.clientHeight);
+      if (bottom - top >= bounds.height) {
+        const delta = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
+        if (delta) studyPanel.scrollBy({ top: delta, behavior: reduced.matches ? 'instant' : 'smooth' });
+      }
+    }
+    study.textContent = `${title}. ${subtitle}.`;
+    fadeTimer = setTimeout(() => {
+      if (reduced.matches) clearJabFeedback();
+      else {
+        tag.classList.add('is-fading');
+        removeTimer = setTimeout(clearJabFeedback, 500);
+      }
+    }, 2600);
+  }
+
+  new ResizeObserver(positionJabTooltip).observe(canvas);
+  window.addEventListener('resize', positionJabTooltip);
+  window.addEventListener('scroll', positionJabTooltip, { passive: true });
+  window.visualViewport?.addEventListener('resize', positionJabTooltip);
+  window.visualViewport?.addEventListener('scroll', positionJabTooltip);
+
   function pinPose(x, y, variation = 0) {
     const angle = (x < svg.viewBox.baseVal.width / 2 ? 162 : 18) + variation;
     return `translate(${x} ${y}) rotate(${angle})`;
@@ -57,10 +148,16 @@
     embedded.append(pendingPin);
     pendingPin = null;
     canvas.classList.remove('pin-active', 'jab');
+    const onEmbedded = pendingFeedback;
+    pendingFeedback = null;
+    onEmbedded?.();
   }
 
-  function jab(x, y) {
+  function jab(x, y, onEmbedded) {
+    pendingFeedback = null;
     finishJab();
+    clearJabFeedback();
+    pendingFeedback = onEmbedded;
     const offsets = [0, -9, 9, -17, 17, -5, 5, -13, 13, -21, 21];
     const pose = pinPose(x, y, offsets[embedded.childElementCount % offsets.length]);
     active.setAttribute('transform', pose);
@@ -78,6 +175,8 @@
   function resetPins() {
     clearTimeout(pinTimer);
     pendingPin = null;
+    pendingFeedback = null;
+    clearJabFeedback();
     embedded.replaceChildren();
     canvas.classList.remove('pin-active', 'jab');
   }
@@ -101,6 +200,8 @@
   for (const item of items) {
     const row = document.createElement('div');
     row.className = 'target-row';
+    row.dataset.studyId = item.id;
+    rows.set(item.id, row);
     reveal(row, item);
     if (!Object.hasOwn(geometry, item.id)) row.append(' · Study list only');
     list.append(row);
@@ -126,11 +227,12 @@
       for (const [key, value] of Object.entries({ cx, cy, r: radius })) circle.setAttribute(key, value);
       target.append(circle);
     }
-    const preview = () => { if (!current) reveal(study, item); };
     const activate = () => {
       if (!current) {
-        preview();
-        jab(cx, cy);
+        jab(cx, cy, () => showJabTooltip(cx, cy, {
+          title: item.name,
+          subtitle: `${item.bone} · ${item.descriptor}`,
+        }, rows.get(item.id)));
       } else if (!solved) {
         solved = current === item;
         clearTimeout(rejectionTimer);
@@ -147,8 +249,6 @@
         }
       }
     };
-    target.addEventListener('pointerenter', preview);
-    target.addEventListener('focus', preview);
     target.addEventListener('click', activate);
     target.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -179,6 +279,8 @@
         button.classList.toggle('active', button === mode);
         button.setAttribute('aria-pressed', String(button === mode));
       }
+      pendingFeedback = null;
+      clearJabFeedback();
       panel.hidden = !quiz;
       study.hidden = quiz;
       list.closest('aside').hidden = quiz;

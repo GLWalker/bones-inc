@@ -381,7 +381,47 @@
 }
 .pull-pins:hover { border-color: var(--rust-hot); }
 .pull-pins:focus-visible { outline: 2px solid var(--bone-bright); }
-#study-answer { padding: 10px 16px; min-height: 74px; }
+#study-answer:not([hidden]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.jab-tooltip {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-inline-size: min(240px, 54%);
+  padding: 6px 8px;
+  border: 1px solid #b4a384;
+  border-left: 3px solid #923d36;
+  background: repeating-linear-gradient(156deg, #171210 0 3px, #1b1512 4px 6px);
+  color: #e1d1b1;
+  box-shadow: 1px 3px 8px #0009;
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.jab-tooltip strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--bone-bright);
+  font: 700 .84rem/1.15 "Arial Black", Impact, sans-serif;
+}
+.jab-tooltip.is-fading { opacity: 0; }
+.target-row.jab-highlight {
+  box-shadow: inset 3px 0 #923d36;
+  background: #361918;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jab-tooltip { transition: none; }
+}
 .next-target:disabled { opacity: .55; cursor: default; }
 .target-row { cursor: default; }
 .study-heading h1, .module-intro h1 { overflow-wrap: anywhere; }
