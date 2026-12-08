@@ -1,0 +1,345 @@
+
+/* BONES INC. — Upper Extremity module */
+.module-shell,
+.study-shell {
+  width: min(calc(100% - 28px), 1380px);
+  margin-inline: auto;
+}
+
+.module-shell { padding: 38px 0 18px; }
+
+.module-intro {
+  max-width: 900px;
+  padding: clamp(28px, 6vw, 72px) 0 34px;
+}
+
+.module-intro h1,
+.study-heading h1 {
+  margin: 0;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: clamp(4rem, 12vw, 9rem);
+  line-height: .82;
+  text-transform: uppercase;
+  color: var(--bone-bright);
+  text-shadow: 4px 4px 0 #24110e;
+}
+
+.module-intro h1 span { color: var(--rust-hot); }
+
+.module-intro > p:last-child,
+.study-heading > div > p:last-child {
+  color: #aa9d85;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.plate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.plate-card {
+  min-height: 250px;
+  padding: clamp(24px, 4vw, 46px);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(130deg, rgba(123,23,23,.04), transparent 50%),
+    rgba(14,12,10,.35);
+  transition: background .18s ease, transform .18s ease;
+}
+
+.plate-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(179,39,32,.26), transparent 42%);
+  transition: opacity .18s ease;
+}
+
+.plate-card:hover,
+.plate-card:focus-visible {
+  outline: none;
+  background: rgba(123,23,23,.12);
+}
+
+.plate-card:hover::after,
+.plate-card:focus-visible::after { opacity: 1; }
+
+.plate-num {
+  font-family: "Arial Black", Impact, sans-serif;
+  letter-spacing: .2em;
+  color: var(--rust-hot);
+  font-size: .7rem;
+}
+
+.plate-card h2 {
+  position: relative;
+  z-index: 1;
+  margin: 42px 0 8px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: .9;
+  text-transform: uppercase;
+  color: var(--bone-bright);
+}
+
+.plate-card p {
+  position: relative;
+  z-index: 1;
+  color: #928672;
+}
+
+.plate-card b {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  color: var(--rust-hot);
+  font-family: "Arial Black", Impact, sans-serif;
+  letter-spacing: .1em;
+}
+
+.compact { padding-top: 52px; }
+
+.study-shell { padding: 28px 0 16px; }
+
+.crumbs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #746a5b;
+  font-family: "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: .68rem;
+}
+
+.crumbs a { color: var(--bone); text-decoration: none; }
+.crumbs a:hover { color: var(--rust-hot); }
+
+.study-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 22px;
+  padding: 34px 0 26px;
+}
+
+.study-heading h1 { font-size: clamp(3rem, 8vw, 6.7rem); }
+
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+}
+
+.mode {
+  min-height: 44px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--bone);
+  padding: 0 16px;
+  font-family: "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  cursor: pointer;
+}
+
+.mode:last-child { border-right: 0; }
+.mode.active { background: var(--rust); color: #fff0db; }
+.mode:focus-visible { outline: 2px solid var(--bone-bright); outline-offset: 2px; }
+
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, .7fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.plate-stage {
+  min-height: 680px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(123,23,23,.15), transparent 28rem),
+    #0a0807;
+  position: relative;
+  overflow: hidden;
+}
+
+.plate-placeholder {
+  min-height: 680px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 30px;
+}
+
+.plate-ghost {
+  font-size: clamp(8rem, 20vw, 16rem);
+  opacity: .08;
+  line-height: .8;
+}
+
+.plate-placeholder p {
+  margin: 8px 0 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(1.5rem, 4vw, 3.4rem);
+  letter-spacing: .05em;
+  color: rgba(239,228,203,.3);
+}
+
+.plate-placeholder small {
+  color: #665d50;
+  font-family: "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.target-panel {
+  border: 1px solid var(--line);
+  background: rgba(14,12,10,.5);
+  max-height: 680px;
+  overflow: auto;
+}
+
+.target-panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #100d0b;
+  border-bottom: 1px solid var(--line);
+  font-family: "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .72rem;
+}
+
+.target-panel-head strong { color: var(--rust-hot); }
+
+.target-row {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid rgba(216,201,169,.11);
+  background: transparent;
+  color: var(--bone);
+  padding: 13px 15px 12px;
+  cursor: pointer;
+}
+
+.target-row:hover,
+.target-row:focus-visible {
+  background: rgba(123,23,23,.16);
+  outline: none;
+}
+
+.target-row strong {
+  display: block;
+  color: var(--bone-bright);
+  font-family: "Arial Black", Impact, sans-serif;
+  font-size: .83rem;
+  letter-spacing: .035em;
+}
+
+.target-row span {
+  display: block;
+  margin-top: 3px;
+  color: #857968;
+  font-size: .82rem;
+}
+
+.quiz-panel {
+  margin-top: 18px;
+  padding: clamp(24px,4vw,42px);
+  border: 1px solid var(--line);
+  background: rgba(14,12,10,.6);
+}
+
+.quiz-panel h2 {
+  margin: 4px 0 18px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(2rem, 6vw, 5rem);
+  text-transform: uppercase;
+  line-height: .95;
+  color: var(--bone-bright);
+}
+
+.quiz-answer {
+  min-height: 54px;
+  color: #a99a84;
+  font-size: 1.05rem;
+}
+
+.quiz-answer strong {
+  display: block;
+  color: var(--rust-hot);
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 1.65rem;
+  letter-spacing: .04em;
+}
+
+.next-target {
+  min-height: 46px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border: 1px solid var(--rust-hot);
+  background: var(--rust);
+  color: #fff1dc;
+  font-family: "Arial Black", Impact, sans-serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.next-target:hover,
+.next-target:focus-visible {
+  background: var(--rust-hot);
+  outline: 2px solid var(--bone-bright);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .plate-grid { grid-template-columns: 1fr; }
+  .study-grid { grid-template-columns: 1fr; }
+  .target-panel { max-height: none; }
+  .study-heading { align-items: start; flex-direction: column; }
+  .plate-stage, .plate-placeholder { min-height: 520px; }
+}
+
+@media (max-width: 620px) {
+  .module-shell, .study-shell { width: min(calc(100% - 18px), 1380px); }
+  .mode-switch { width: 100%; }
+  .mode { flex: 1; }
+  .plate-stage, .plate-placeholder { min-height: 420px; }
+}
+
+.plate-stage { min-height: 0; }
+.plate-canvas { position: relative; overflow: hidden; }
+.plate-canvas img { display: block; width: 100%; height: auto; }
+.plate-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.anatomy-target { fill: transparent; cursor: crosshair; }
+.anatomy-target:focus-visible,
+.anatomy-target:hover,
+.anatomy-target.correct {
+  fill: rgba(123, 23, 23, .24);
+  stroke: var(--bone-bright);
+  stroke-width: 3px;
+  outline: none;
+}
+.plate-canvas.pin-active .jab-pin { opacity: 1; }
+.plate-canvas.jab .jab-pin { animation: jab .32s cubic-bezier(.16,.85,.25,1); }
+#study-answer { padding: 10px 16px; min-height: 74px; }
+.next-target:disabled { opacity: .55; cursor: default; }
+.target-row { cursor: default; }
+.study-heading h1, .module-intro h1 { overflow-wrap: anywhere; }

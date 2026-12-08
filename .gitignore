@@ -1,0 +1,6 @@
+/import/
+/.backups/
+/.DS_Store
+/*.code-workspace
+/docs/*
+!/docs/contracts/
