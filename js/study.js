@@ -19,7 +19,23 @@
   let index = Math.floor(Math.random() * pool.length);
   let solved = false;
   let pinTimer;
+  let pendingPin;
   let rejectionTimer;
+  const embedded = document.createElementNS(svg.namespaceURI, 'g');
+  embedded.classList.add('embedded-pins');
+  embedded.setAttribute('aria-hidden', 'true');
+  const active = document.createElementNS(svg.namespaceURI, 'foreignObject');
+  for (const [key, value] of Object.entries({ x: -132, y: -11, width: 132, height: 24 })) {
+    active.setAttribute(key, value);
+  }
+  active.classList.add('active-pin');
+  active.setAttribute('aria-hidden', 'true');
+  active.append(pin);
+  const clearPins = document.createElement('button');
+  clearPins.type = 'button';
+  clearPins.className = 'pull-pins';
+  clearPins.textContent = 'PULL THE PINS';
+  canvas.after(clearPins);
 
   canvas.closest('.study-grid').before(panel);
   document.querySelector('#target-count').textContent = `${pool.length} / ${items.length} MAPPED`;
@@ -30,31 +46,49 @@
     output.replaceChildren(title, `${item.bone} · ${item.descriptor}`);
   }
 
-  function aim(clientX, clientY) {
-    const frame = canvas.getBoundingClientRect();
-    const x = clientX - frame.left;
-    const y = clientY - frame.top;
-    pin.style.left = `${x}px`;
-    pin.style.top = `${y}px`;
-    pin.style.setProperty('--angle', x < frame.width / 2 ? '18deg' : '162deg');
-    canvas.classList.add('pin-active');
+  function pinPose(x, y, variation = 0) {
+    const angle = (x < svg.viewBox.baseVal.width / 2 ? 162 : 18) + variation;
+    return `translate(${x} ${y}) rotate(${angle})`;
   }
 
-  function jab(event, shape, correct) {
-    if (reduced.matches) return;
-    const box = shape.getBoundingClientRect();
-    aim(event.detail ? event.clientX : box.left + box.width / 2,
-      event.detail ? event.clientY : box.top + box.height / 2);
-    canvas.classList.remove('jab');
-    void canvas.offsetWidth;
-    canvas.classList.add('pin-active', 'jab');
+  function finishJab() {
     clearTimeout(pinTimer);
-    pinTimer = setTimeout(() => canvas.classList.remove('pin-active', 'jab'), correct ? 650 : 340);
+    if (!pendingPin) return;
+    embedded.append(pendingPin);
+    pendingPin = null;
+    canvas.classList.remove('pin-active', 'jab');
   }
+
+  function jab(x, y) {
+    finishJab();
+    const offsets = [0, -9, 9, -17, 17, -5, 5, -13, 13, -21, 21];
+    const pose = pinPose(x, y, offsets[embedded.childElementCount % offsets.length]);
+    active.setAttribute('transform', pose);
+    pendingPin = active.cloneNode(true);
+    pendingPin.classList.replace('active-pin', 'embedded-pin');
+    if (reduced.matches) {
+      finishJab();
+      return;
+    }
+    void pin.getBoundingClientRect();
+    canvas.classList.add('pin-active', 'jab');
+    pinTimer = setTimeout(finishJab, 320);
+  }
+
+  function resetPins() {
+    clearTimeout(pinTimer);
+    pendingPin = null;
+    embedded.replaceChildren();
+    canvas.classList.remove('pin-active', 'jab');
+  }
+  clearPins.addEventListener('click', resetPins);
+  window.addEventListener('pagehide', resetPins);
 
   canvas.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'touch' && !reduced.matches && !canvas.classList.contains('jab')) {
-      aim(event.clientX, event.clientY);
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      active.setAttribute('transform', pinPose(point.x, point.y));
+      canvas.classList.add('pin-active');
     }
   });
   canvas.addEventListener('pointerleave', () => {
@@ -93,15 +127,15 @@
       target.append(circle);
     }
     const preview = () => { if (!current) reveal(study, item); };
-    const activate = (event) => {
+    const activate = () => {
       if (!current) {
         preview();
-        jab(event, hit, true);
+        jab(cx, cy);
       } else if (!solved) {
         solved = current === item;
         clearTimeout(rejectionTimer);
         svg.querySelector('.incorrect')?.classList.remove('incorrect');
-        jab(event, hit, solved);
+        jab(cx, cy);
         if (solved) {
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');
@@ -119,10 +153,11 @@
     target.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      if (!event.repeat) activate(event);
+      if (!event.repeat) activate();
     });
     svg.append(target);
   }
+  svg.append(embedded, active);
 
   function nextQuestion() {
     svg.querySelector('.correct')?.classList.remove('correct');
@@ -147,7 +182,7 @@
       panel.hidden = !quiz;
       study.hidden = quiz;
       list.closest('aside').hidden = quiz;
-      [...svg.children].forEach((target, i) => {
+      svg.querySelectorAll('.anatomy-target').forEach((target, i) => {
         target.setAttribute('aria-label', quiz ? `Jab target ${i + 1}` : `${pool[i].name}, ${pool[i].bone}`);
       });
       if (quiz) nextQuestion();
@@ -165,5 +200,6 @@
     prompt: current ? prompt.textContent : '',
     feedback: (current ? answer : study).textContent,
     solved,
+    embeddedPins: embedded.childElementCount,
   });
 })();
