@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0807">
+  <meta name="description" content="BONES INC. — Anatomy VooDoo. Jab it!">
+  <title>BONES INC. — Anatomy VooDoo</title>
+  <link rel="stylesheet" href="./css/bones.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="BONES INC. home">
+      <span class="brand-main">BONES INC.</span>
+      <span class="brand-sub">ANATOMY VOODOO</span>
+    </a>
+    <div class="tagline" aria-label="Tagline">JAB IT!</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-copy" aria-labelledby="page-title">
+      <p class="eyebrow">DR. DONGLE DUDE PRESENTS</p>
+      <h1 id="page-title">Pick a region.<br><span>Make it hurt.</span></h1>
+      <p class="lede">Just dem bonez. Choose a skeletal region and Dr. DD will take you in.</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Interactive full skeleton">
+      <div class="stage-frame">
+        <div class="stage" id="skeleton-stage">
+          <img
+            class="drdd"
+            src="./assets/img/dr-dd.webp"
+            width="1086"
+            height="1448"
+            alt="Dr. Dongle Dude, a stylized anterior full skeleton"
+            draggable="false"
+          >
+
+          <svg class="hit-layer" viewBox="0 0 1086 1448" role="img" aria-labelledby="skeleton-map-title">
+            <title id="skeleton-map-title">Interactive skeletal region map</title>
+
+            <a href="./anatomy/skull.html" data-region="Skull" class="target skull" aria-label="Open skull region">
+              <ellipse cx="542" cy="157" rx="121" ry="123"></ellipse>
+            </a>
+
+            <a href="./anatomy/shoulder-girdle.html" data-region="Shoulder Girdle" class="target shoulder" aria-label="Open shoulder girdle region">
+              <path d="M350 280 C420 250 470 270 542 300 C614 270 664 250 736 282 L722 395 C648 365 610 350 542 358 C473 350 432 366 363 396 Z"></path>
+            </a>
+
+            <a href="./anatomy/thorax.html" data-region="Thorax" class="target thorax" aria-label="Open thorax region">
+              <path d="M385 323 C430 295 654 295 700 325 L690 570 C646 608 437 608 394 570 Z"></path>
+            </a>
+
+            <a href="./anatomy/spine.html" data-region="Spine" class="target spine" aria-label="Open spine region">
+              <path d="M515 246 L570 246 L582 724 L505 724 Z"></path>
+            </a>
+
+            <a href="./anatomy/upper-extremity.html" data-region="Upper Extremity" class="target upper-left" aria-label="Open upper extremity region">
+              <path d="M286 320 L385 286 L390 790 L214 820 Z"></path>
+            </a>
+            <a href="./anatomy/upper-extremity.html" data-region="Upper Extremity" class="target upper-right" aria-label="Open upper extremity region">
+              <path d="M699 286 L800 320 L872 820 L694 790 Z"></path>
+            </a>
+
+            <a href="./anatomy/pelvis.html" data-region="Pelvis" class="target pelvis" aria-label="Open pelvis region">
+              <path d="M402 570 C455 520 630 520 683 571 L682 746 C623 788 462 790 402 744 Z"></path>
+            </a>
+
+            <a href="./anatomy/lower-extremity.html" data-region="Lower Extremity" class="target lower-left" aria-label="Open lower extremity region">
+              <path d="M388 655 L506 663 L482 1340 L282 1370 Z"></path>
+            </a>
+            <a href="./anatomy/lower-extremity.html" data-region="Lower Extremity" class="target lower-right" aria-label="Open lower extremity region">
+              <path d="M579 663 L696 655 L805 1370 L603 1340 Z"></path>
+            </a>
+          </svg>
+
+          <div class="jab-pin" id="jab-pin" aria-hidden="true">
+            <span class="pin-head"></span>
+            <span class="pin-shaft"></span>
+            <span class="pin-tip"></span>
+          </div>
+
+          <div class="region-label" id="region-label" role="status" aria-live="polite">
+            <span class="region-kicker">TARGET</span>
+            <strong>Pick a region</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="region-grid" aria-label="Region shortcuts">
+        <a href="./anatomy/skull.html"><span>01</span> Skull</a>
+        <a href="./anatomy/spine.html"><span>02</span> Spine</a>
+        <a href="./anatomy/thorax.html"><span>03</span> Thorax</a>
+        <a href="./anatomy/shoulder-girdle.html"><span>04</span> Shoulder Girdle</a>
+        <a href="./anatomy/upper-extremity.html"><span>05</span> Upper Extremity</a>
+        <a href="./anatomy/pelvis.html"><span>06</span> Pelvis</a>
+        <a href="./anatomy/lower-extremity.html"><span>07</span> Lower Extremity</a>
+      </div>
+    </section>
+
+    <section class="manifesto">
+      <div class="rule"></div>
+      <p>NO MUSCLES. NO PATHOLOGY. NO FLUFF.</p>
+      <strong>JUST DEM BONEZ.</strong>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>BONES INC. / ANATOMY VOODOO</span>
+    <span class="footer-mark">☠</span>
+    <span>JAB IT!</span>
+  </footer>
+
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
