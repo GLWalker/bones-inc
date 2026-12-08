@@ -19,6 +19,7 @@
   let index = Math.floor(Math.random() * pool.length);
   let solved = false;
   let pinTimer;
+  let rejectionTimer;
 
   canvas.closest('.study-grid').before(panel);
   document.querySelector('#target-count').textContent = `${pool.length} / ${items.length} MAPPED`;
@@ -72,27 +73,42 @@
   }
 
   for (const item of pool) {
-    const target = document.createElementNS(svg.namespaceURI, 'ellipse');
+    const target = document.createElementNS(svg.namespaceURI, 'g');
     target.classList.add('anatomy-target');
     target.dataset.anatomyId = item.id;
     target.setAttribute('role', 'button');
     target.setAttribute('tabindex', '0');
     const label = `${item.name}, ${item.bone}`;
     target.setAttribute('aria-label', label);
-    geometry[item.id].forEach((value, i) => target.setAttribute(['cx', 'cy', 'rx', 'ry'][i], value));
+    const [cx, cy, rx, ry] = geometry[item.id];
+    const hit = document.createElementNS(svg.namespaceURI, 'ellipse');
+    hit.classList.add('target-hit-area');
+    for (const [key, value] of Object.entries({ cx, cy, rx, ry })) hit.setAttribute(key, value);
+    target.append(hit);
+    for (const [part, radius] of [['ring', 12], ['dot', 5]]) {
+      const circle = document.createElementNS(svg.namespaceURI, 'circle');
+      circle.classList.add(`target-marker-${part}`);
+      circle.setAttribute('aria-hidden', 'true');
+      for (const [key, value] of Object.entries({ cx, cy, r: radius })) circle.setAttribute(key, value);
+      target.append(circle);
+    }
     const preview = () => { if (!current) reveal(study, item); };
     const activate = (event) => {
       if (!current) {
         preview();
-        jab(event, target, true);
+        jab(event, hit, true);
       } else if (!solved) {
         solved = current === item;
-        jab(event, target, solved);
+        clearTimeout(rejectionTimer);
+        svg.querySelector('.incorrect')?.classList.remove('incorrect');
+        jab(event, hit, solved);
         if (solved) {
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');
           next.disabled = false;
         } else {
+          target.classList.add('incorrect');
+          rejectionTimer = setTimeout(() => target.classList.remove('incorrect'), 220);
           answer.textContent = 'INCORRECT · TRY AGAIN';
         }
       }
@@ -138,6 +154,7 @@
       else {
         current = null;
         svg.querySelector('.correct')?.classList.remove('correct');
+        svg.querySelector('.incorrect')?.classList.remove('incorrect');
       }
     });
     mode.setAttribute('aria-pressed', String(mode.dataset.mode === 'study'));
