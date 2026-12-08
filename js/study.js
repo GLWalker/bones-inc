@@ -8,6 +8,7 @@
   const svg = canvas.querySelector('svg');
   const pin = canvas.querySelector('.jab-pin');
   const list = document.querySelector('#target-list');
+  const targetCount = document.querySelector('#target-count');
   const study = document.querySelector('#study-answer');
   const panel = document.querySelector('#quiz-panel');
   const prompt = document.querySelector('#quiz-prompt');
@@ -45,7 +46,15 @@
   canvas.after(clearPins);
 
   canvas.closest('.study-grid').before(panel);
-  document.querySelector('#target-count').textContent = `${pool.length} / ${items.length} MAPPED`;
+  function syncPinnedStudyState() {
+    const pinnedIds = new Set(Array.from(embedded.children, (pin) => pin.dataset.anatomyId));
+    for (const [id, row] of rows) {
+      const pinned = pinnedIds.has(id);
+      row.classList.toggle('is-pinned', pinned);
+      row.querySelector('.pinned-label').hidden = !pinned;
+    }
+    targetCount.textContent = `${pinnedIds.size} / ${pool.length} PINNED`;
+  }
 
   function reveal(output, item, result = '') {
     const title = document.createElement('strong');
@@ -147,13 +156,14 @@
     if (!pendingPin) return;
     embedded.append(pendingPin);
     pendingPin = null;
+    syncPinnedStudyState();
     canvas.classList.remove('pin-active', 'jab');
     const onEmbedded = pendingFeedback;
     pendingFeedback = null;
     onEmbedded?.();
   }
 
-  function jab(x, y, onEmbedded) {
+  function jab(id, x, y, onEmbedded) {
     pendingFeedback = null;
     finishJab();
     clearJabFeedback();
@@ -163,6 +173,7 @@
     active.setAttribute('transform', pose);
     pendingPin = active.cloneNode(true);
     pendingPin.classList.replace('active-pin', 'embedded-pin');
+    pendingPin.dataset.anatomyId = id;
     if (reduced.matches) {
       finishJab();
       return;
@@ -178,6 +189,9 @@
     pendingFeedback = null;
     clearJabFeedback();
     embedded.replaceChildren();
+    syncPinnedStudyState();
+    clearTimeout(rejectionTimer);
+    svg.querySelector('.incorrect')?.classList.remove('incorrect');
     canvas.classList.remove('pin-active', 'jab');
   }
   clearPins.addEventListener('click', resetPins);
@@ -203,9 +217,15 @@
     row.dataset.studyId = item.id;
     rows.set(item.id, row);
     reveal(row, item);
+    const pinnedLabel = document.createElement('small');
+    pinnedLabel.className = 'pinned-label';
+    pinnedLabel.textContent = 'PINNED';
+    pinnedLabel.hidden = true;
+    row.firstElementChild.append(pinnedLabel);
     if (!Object.hasOwn(geometry, item.id)) row.append(' · Study list only');
     list.append(row);
   }
+  syncPinnedStudyState();
 
   for (const item of pool) {
     const target = document.createElementNS(svg.namespaceURI, 'g');
@@ -229,7 +249,7 @@
     }
     const activate = () => {
       if (!current) {
-        jab(cx, cy, () => showJabTooltip(cx, cy, {
+        jab(item.id, cx, cy, () => showJabTooltip(cx, cy, {
           title: item.name,
           subtitle: `${item.bone} · ${item.descriptor}`,
         }, rows.get(item.id)));
@@ -237,7 +257,7 @@
         solved = current === item;
         clearTimeout(rejectionTimer);
         svg.querySelector('.incorrect')?.classList.remove('incorrect');
-        jab(cx, cy);
+        jab(item.id, cx, cy);
         if (solved) {
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');

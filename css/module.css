@@ -419,6 +419,17 @@
   font: 700 .84rem/1.15 "Arial Black", Impact, sans-serif;
 }
 .jab-tooltip.is-fading { opacity: 0; }
+.target-row.is-pinned {
+  box-shadow: inset 3px 0 #923d36;
+  background: #281413;
+  color: #e3d2b4;
+}
+.target-row.is-pinned strong { color: #fff0db; }
+.pinned-label {
+  margin-inline-start: .65em;
+  color: #d99b86;
+  font-size: .72em;
+}
 .target-row.jab-highlight {
   box-shadow: inset 3px 0 #923d36;
   background: #361918;
