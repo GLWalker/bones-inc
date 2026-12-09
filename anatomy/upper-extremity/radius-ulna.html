@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a0807">
   <title>Radius & Ulna — BONES INC.</title>
   <link rel="stylesheet" href="../../css/bones.css?v=0.2.4">
-  <link rel="stylesheet" href="../../css/module.css?v=0.2.5">
+  <link rel="stylesheet" href="../../css/module.css?v=0.2.6">
 </head>
 <body class="study-page" data-plate="radius-ulna">
   <div class="noise" aria-hidden="true"></div>
@@ -55,13 +55,28 @@
         </div>
         <div class="target-list" id="target-list"></div>
       </aside>
-    </section>
-
-    <section class="quiz-panel" id="quiz-panel" hidden>
-      <p class="eyebrow">VOODOO QUIZ</p>
-      <h2 id="quiz-prompt">Select Quiz to begin.</h2>
-      <div class="quiz-answer" id="quiz-answer" aria-live="polite"></div>
-      <button class="next-target" type="button" id="next-target">NEXT TARGET →</button>
+      <aside class="quiz-panel" id="quiz-panel" aria-labelledby="quiz-title" hidden>
+        <p class="eyebrow" id="quiz-title">VOODOO QUIZ</p>
+        <h2 id="quiz-prompt">Target</h2>
+        <dl class="quiz-stats">
+          <div><dt>Progress</dt><dd id="quiz-progress"></dd></div>
+          <div><dt>Turns</dt><dd id="quiz-turns"></dd></div>
+          <div><dt>Score</dt><dd id="quiz-score"></dd></div>
+          <div id="quiz-attempts-row"><dt>Attempts left</dt><dd id="quiz-attempts"></dd></div>
+        </dl>
+        <fieldset class="quiz-chances" id="quiz-chances">
+          <legend>Chances</legend>
+          <div class="quiz-chance-options">
+            <label><input type="radio" name="quiz-chances" value="1"><span>1</span></label>
+            <label><input type="radio" name="quiz-chances" value="3" checked><span>3</span></label>
+            <label><input type="radio" name="quiz-chances" value="5"><span>5</span></label>
+            <label><input type="radio" name="quiz-chances" value="unlimited" aria-label="Unlimited"><span>∞</span></label>
+          </div>
+        </fieldset>
+        <small id="quiz-chance-note" hidden>Applies to the next target.</small>
+        <div class="quiz-answer" id="quiz-answer" role="status"></div>
+        <button class="next-target" type="button" id="next-target" disabled>NEXT TARGET →</button>
+      </aside>
     </section>
   </main>
 
@@ -73,6 +88,6 @@
 
   <script src="../../js/upper-extremity-data.js"></script>
   <script src="../../js/upper-extremity-targets.js"></script>
-  <script src="../../js/study.js?v=0.2.5"></script>
+  <script src="../../js/study.js?v=0.2.6"></script>
 </body>
 </html>

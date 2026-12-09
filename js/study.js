@@ -14,10 +14,21 @@
   const prompt = document.querySelector('#quiz-prompt');
   const answer = document.querySelector('#quiz-answer');
   const next = document.querySelector('#next-target');
+  const chanceControl = document.querySelector('#quiz-chances');
+  const chanceNote = document.querySelector('#quiz-chance-note');
+  const attempts = document.querySelector('#quiz-attempts');
+  const progress = document.querySelector('#quiz-progress');
+  const turnCount = document.querySelector('#quiz-turns');
+  const score = document.querySelector('#quiz-score');
   const modes = [...document.querySelectorAll('.mode')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current = null;
-  let index = Math.floor(Math.random() * pool.length);
+  let order = [];
+  let completed = 0;
+  let turns = 0;
+  let chanceLimit = 3;
+  let remaining = 3;
+  let finished = false;
   let solved = false;
   let pinTimer;
   let pendingPin;
@@ -45,7 +56,6 @@
   clearPins.textContent = 'PULL THE PINS';
   canvas.after(clearPins);
 
-  canvas.closest('.study-grid').before(panel);
   function syncPinnedStudyState() {
     const pinnedIds = new Set(Array.from(embedded.children, (pin) => pin.dataset.anatomyId));
     for (const [id, row] of rows) {
@@ -174,6 +184,7 @@
     pendingPin = active.cloneNode(true);
     pendingPin.classList.replace('active-pin', 'embedded-pin');
     pendingPin.dataset.anatomyId = id;
+    if (current) pendingPin.dataset.quizPin = '';
     if (reduced.matches) {
       finishJab();
       return;
@@ -208,7 +219,7 @@
     if (!canvas.classList.contains('jab')) canvas.classList.remove('pin-active');
   });
   svg.addEventListener('click', (event) => {
-    if (event.target === svg && current && !solved) answer.textContent = 'MISSED · TRY AGAIN';
+    if (event.target === svg && current && !solved) answer.textContent = 'JAB A TARGET MARKER.';
   });
 
   for (const item of items) {
@@ -254,19 +265,33 @@
           subtitle: `${item.bone} · ${item.descriptor}`,
         }, rows.get(item.id)));
       } else if (!solved) {
-        solved = current === item;
+        turns++;
+        // Identical prompt names are interchangeable while both records are outstanding.
+        const match = order.indexOf(item, completed);
+        const correct = match !== -1 && current.name === item.name;
+        if (!correct) remaining--;
+        solved = correct || remaining === 0;
         clearTimeout(rejectionTimer);
         svg.querySelector('.incorrect')?.classList.remove('incorrect');
         jab(item.id, cx, cy);
-        if (solved) {
+        if (correct) {
+          [order[completed], order[match]] = [order[match], order[completed]];
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');
-          next.disabled = false;
         } else {
           target.classList.add('incorrect');
           rejectionTimer = setTimeout(() => target.classList.remove('incorrect'), 220);
-          answer.textContent = 'INCORRECT · TRY AGAIN';
+          if (solved) reveal(answer, current, 'OUT OF CHANCES');
+          else answer.textContent = Number.isFinite(remaining)
+            ? `MISS. ${remaining} ${remaining === 1 ? 'CHANCE' : 'CHANCES'} LEFT.`
+            : 'MISS. TRY AGAIN.';
         }
+        if (solved) {
+          completed++;
+          next.disabled = false;
+          if (completed === order.length) finishQuiz();
+        }
+        updateQuizStats();
       }
     };
     target.addEventListener('click', activate);
@@ -279,16 +304,68 @@
   }
   svg.append(embedded, active);
 
+  function selectedChances() {
+    const { value } = chanceControl.querySelector(':checked');
+    return value === 'unlimited' ? Infinity : Number(value);
+  }
+
+  function updateQuizStats() {
+    progress.textContent = `${completed} / ${order.length}`;
+    turnCount.textContent = turns;
+    attempts.textContent = Number.isFinite(remaining) ? remaining : '∞';
+    score.textContent = turns ? Math.min(100, Math.round(100 * completed / turns)) : '—';
+    chanceNote.hidden = finished || selectedChances() === chanceLimit;
+  }
+
+  function celebrate() {
+    if (reduced.matches) return;
+    const swarm = document.createElement('div');
+    swarm.className = 'bat-swarm';
+    swarm.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 40; i++) {
+      const bat = document.createElement('span');
+      bat.style.left = `${Math.random() * 100}%`;
+      bat.style.setProperty('--drift', `${Math.random() * 70 - 35}vw`);
+      bat.style.setProperty('--spin', `${Math.random() * 260 - 130}deg`);
+      bat.style.setProperty('--size', .6 + Math.random());
+      bat.style.animationDelay = `${Math.random() * .6}s`;
+      bat.style.animationDuration = `${2 + Math.random() * 1.3}s`;
+      swarm.append(bat);
+    }
+    document.body.append(swarm);
+    setTimeout(() => swarm.remove(), 4000);
+  }
+
+  function finishQuiz() {
+    finished = true;
+    prompt.textContent = turns === order.length ? 'PERFECT 100' : 'VOODOO COMPLETE';
+    next.textContent = 'RUN IT AGAIN';
+    document.querySelector('#quiz-attempts-row').hidden = true;
+    if (turns === order.length) celebrate();
+  }
+
   function nextQuestion() {
     svg.querySelector('.correct')?.classList.remove('correct');
-    current = pool[index];
-    index = (index + 1) % pool.length;
+    current = order[completed];
+    remaining = chanceLimit = selectedChances();
     solved = false;
     next.disabled = true;
-    prompt.textContent = `FIND: ${current.name} · ${current.bone}`;
-    answer.textContent = '';
-    prompt.setAttribute('tabindex', '-1');
-    prompt.focus();
+    prompt.textContent = `FIND: ${current.name}`;
+    answer.textContent = 'JAB THE TARGET.';
+    updateQuizStats();
+  }
+
+  function startQuiz() {
+    order = [...pool];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    completed = turns = 0;
+    finished = false;
+    document.querySelector('#quiz-attempts-row').hidden = false;
+    next.textContent = 'NEXT TARGET →';
+    nextQuestion();
   }
 
   for (const mode of modes) {
@@ -307,7 +384,7 @@
       svg.querySelectorAll('.anatomy-target').forEach((target, i) => {
         target.setAttribute('aria-label', quiz ? `Jab target ${i + 1}` : `${pool[i].name}, ${pool[i].bone}`);
       });
-      if (quiz) nextQuestion();
+      if (quiz) startQuiz();
       else {
         current = null;
         svg.querySelector('.correct')?.classList.remove('correct');
@@ -316,12 +393,27 @@
     });
     mode.setAttribute('aria-pressed', String(mode.dataset.mode === 'study'));
   }
-  next.addEventListener('click', nextQuestion);
+  chanceControl.addEventListener('change', updateQuizStats);
+  next.addEventListener('click', () => {
+    if (!finished) {
+      nextQuestion();
+      return;
+    }
+    finishJab();
+    embedded.querySelectorAll('[data-quiz-pin]').forEach(pin => pin.remove());
+    syncPinnedStudyState();
+    document.querySelector('.bat-swarm')?.remove();
+    startQuiz();
+  });
   window.render_game_to_text = () => JSON.stringify({
     mode: current ? 'quiz' : 'study',
     prompt: current ? prompt.textContent : '',
     feedback: (current ? answer : study).textContent,
     solved,
+    completed,
+    turns,
+    attempts: attempts.textContent,
+    score: score.textContent,
     embeddedPins: embedded.childElementCount,
   });
 })();
