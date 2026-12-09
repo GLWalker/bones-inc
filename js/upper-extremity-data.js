@@ -454,3 +454,11 @@ window.BONES_UPPER_EXTREMITY = {
     }
   ]
 };
+
+// The wrist close-up also shows the two forearm bones from the course plate.
+{
+  const plates = window.BONES_UPPER_EXTREMITY.plates;
+  const forearm = plates.find(({ id }) => id === 'radius-ulna');
+  const wrist = plates.find(({ id }) => id === 'wrist-hand');
+  wrist.bones.push(...forearm.bones);
+}
