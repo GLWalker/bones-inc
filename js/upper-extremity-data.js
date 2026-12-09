@@ -32,25 +32,25 @@ window.BONES_UPPER_EXTREMITY = {
       "landmarks": [
         {
           "id": "superior-border",
-          "name": "SUPERIOR BORDER",
+          "name": "SUPERIOR BORDER OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular border"
         },
         {
           "id": "lateral-border",
-          "name": "LATERAL BORDER",
+          "name": "LATERAL BORDER OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular border"
         },
         {
           "id": "medial-border",
-          "name": "MEDIAL BORDER",
+          "name": "MEDIAL BORDER OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular border"
         },
         {
           "id": "spine",
-          "name": "SPINE",
+          "name": "SPINE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Raised ridge"
         },
@@ -86,31 +86,31 @@ window.BONES_UPPER_EXTREMITY = {
         },
         {
           "id": "inferior-angle",
-          "name": "INFERIOR ANGLE",
+          "name": "INFERIOR ANGLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular corner"
         },
         {
           "id": "medial-angle",
-          "name": "MEDIAL ANGLE",
+          "name": "MEDIAL ANGLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular corner"
         },
         {
           "id": "superior-angle",
-          "name": "SUPERIOR ANGLE",
+          "name": "SUPERIOR ANGLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular corner"
         },
         {
           "id": "costal-surface",
-          "name": "COSTAL SURFACE",
+          "name": "COSTAL SURFACE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular surface"
         },
         {
           "id": "dorsal-surface",
-          "name": "DORSAL SURFACE",
+          "name": "DORSAL SURFACE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular surface"
         }
@@ -131,7 +131,7 @@ window.BONES_UPPER_EXTREMITY = {
       "landmarks": [
         {
           "id": "head",
-          "name": "HEAD",
+          "name": "HUMERAL HEAD",
           "bone": "Humerus",
           "descriptor": "Distinct epiphysis"
         },
@@ -236,13 +236,13 @@ window.BONES_UPPER_EXTREMITY = {
       "landmarks": [
         {
           "id": "radius-head",
-          "name": "HEAD",
+          "name": "RADIUS HEAD",
           "bone": "Radius",
           "descriptor": "Proximal"
         },
         {
           "id": "radius-neck",
-          "name": "NECK",
+          "name": "RADIUS NECK",
           "bone": "Radius",
           "descriptor": "Proximal"
         },
@@ -254,7 +254,7 @@ window.BONES_UPPER_EXTREMITY = {
         },
         {
           "id": "radius-body",
-          "name": "BODY",
+          "name": "RADIUS BODY",
           "bone": "Radius",
           "descriptor": "Shaft"
         },
@@ -284,19 +284,19 @@ window.BONES_UPPER_EXTREMITY = {
         },
         {
           "id": "radial-notch",
-          "name": "RADIAL NOTCH",
+          "name": "RADIAL NOTCH OF ULNA",
           "bone": "Ulna",
           "descriptor": "Proximal"
         },
         {
           "id": "ulna-body",
-          "name": "BODY",
+          "name": "ULNA BODY",
           "bone": "Ulna",
           "descriptor": "Shaft"
         },
         {
           "id": "ulna-head",
-          "name": "HEAD",
+          "name": "ULNA HEAD",
           "bone": "Ulna",
           "descriptor": "Distal"
         },
@@ -410,43 +410,43 @@ window.BONES_UPPER_EXTREMITY = {
       "landmarks": [
         {
           "id": "hook-of-hamate",
-          "name": "HOOK",
+          "name": "HOOK OF HAMATE",
           "bone": "Hamate",
           "descriptor": "Hamate landmark"
         },
         {
           "id": "metacarpal-head",
-          "name": "HEAD",
+          "name": "METACARPAL HEAD",
           "bone": "Metacarpal",
           "descriptor": "Metacarpal end"
         },
         {
           "id": "metacarpal-body",
-          "name": "BODY",
+          "name": "METACARPAL BODY",
           "bone": "Metacarpal",
           "descriptor": "Metacarpal shaft"
         },
         {
           "id": "metacarpal-base",
-          "name": "BASE",
+          "name": "METACARPAL BASE",
           "bone": "Metacarpal",
           "descriptor": "Metacarpal end"
         },
         {
           "id": "phalanx-head",
-          "name": "HEAD",
+          "name": "PHALANX HEAD",
           "bone": "Phalanx",
           "descriptor": "Phalanx end"
         },
         {
           "id": "phalanx-body",
-          "name": "BODY",
+          "name": "PHALANX BODY",
           "bone": "Phalanx",
           "descriptor": "Phalanx shaft"
         },
         {
           "id": "phalanx-base",
-          "name": "BASE",
+          "name": "PHALANX BASE",
           "bone": "Phalanx",
           "descriptor": "Phalanx end"
         }

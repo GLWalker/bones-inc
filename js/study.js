@@ -266,16 +266,13 @@
         }, rows.get(item.id)));
       } else if (!solved) {
         turns++;
-        // Identical prompt names are interchangeable while both records are outstanding.
-        const match = order.indexOf(item, completed);
-        const correct = match !== -1 && current.name === item.name;
+        const correct = current.id === item.id;
         if (!correct) remaining--;
         solved = correct || remaining === 0;
         clearTimeout(rejectionTimer);
         svg.querySelector('.incorrect')?.classList.remove('incorrect');
         jab(item.id, cx, cy);
         if (correct) {
-          [order[completed], order[match]] = [order[match], order[completed]];
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');
         } else {
