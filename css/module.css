@@ -328,17 +328,36 @@
   pointer-events: none;
   animation: bat-flash .75s ease-out both;
 }
-.bat-swarm span {
-  position: absolute;
-  top: -30px;
+.flying-bat, .bat-badge span {
   width: 27px;
   height: 15px;
   background: #241b19;
   clip-path: polygon(0 0, 22% 27%, 38% 32%, 43% 49%, 44% 22%, 50% 36%, 56% 22%, 57% 49%, 62% 32%, 78% 27%, 100% 0, 89% 71%, 76% 56%, 64% 80%, 56% 68%, 50% 100%, 44% 68%, 36% 80%, 24% 56%, 11% 71%);
+}
+.flying-bat {
+  position: absolute;
+  top: -30px;
   animation: bat-flight linear both;
 }
-.bat-swarm span:nth-child(3n) { background: var(--rust-hot); }
-.bat-swarm span:nth-child(7n) { background: var(--bone); }
+.flying-bat:nth-of-type(3n) { background: var(--rust-hot); }
+.flying-bat:nth-of-type(7n) { background: var(--bone); }
+.bat-badge {
+  position: absolute;
+  inset: 16px 12px auto;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  border: 1px solid var(--rust-hot);
+  background: #160e0c;
+  color: var(--bone-bright);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 .85rem "Arial Black", Impact, sans-serif;
+  letter-spacing: .06em;
+}
+.bat-badge span { display: inline-block; flex-shrink: 0; background: var(--bone); }
 @keyframes bat-flash {
   from { background: rgba(123, 23, 23, .27); }
   to { background: transparent; }
@@ -350,7 +369,8 @@
   100% { transform: translate(var(--drift), 110vh) rotate(var(--spin)) scale(var(--size)); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bat-swarm { display: none; }
+  .bat-swarm { animation: none; }
+  .flying-bat { display: none; }
 }
 
 .quiz-answer {
@@ -497,7 +517,11 @@
 .jab-drop ellipse { stroke: #ae3436; stroke-width: 1.5; }
 .jab-splatter { animation: puncture-splatter 2.8s ease-out both; }
 .jab-splatter ellipse:nth-child(3n) { fill: #3b090e; }
-.jab-wash { fill: #570911; opacity: .3; }
+.jab-wash { animation: puncture-wash 4.8s ease-in-out both; }
+@keyframes puncture-wash {
+  0%, 100% { opacity: 0; }
+  9%, 40% { opacity: .83; }
+}
 @keyframes puncture-drop {
   0% { opacity: .95; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(28px); }
@@ -507,7 +531,7 @@
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jab-drop, .jab-splatter { animation: none; opacity: .75; }
+  .jab-drop, .jab-splatter, .jab-wash { animation: none; opacity: .75; }
 }
 .target-row.is-pinned {
   box-shadow: inset 3px 0 #923d36;

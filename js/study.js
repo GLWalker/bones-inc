@@ -39,6 +39,8 @@
   let fadeTimer;
   let removeTimer;
   const rows = new Map();
+  const thresholds = { drip: 5, splatter: 10, wash: 20, bats: 100 };
+  const lastThreshold = new Map();
   const studyPanel = list.closest('aside');
   const listHeader = studyPanel.querySelector('.target-panel-head');
   const embedded = document.createElementNS(svg.namespaceURI, 'g');
@@ -180,10 +182,17 @@
 
   function punctureEffect(id) {
     const count = [...embedded.children].filter(pin => pin.dataset.anatomyId === id).length;
-    if (count !== 5 && count !== 10) return;
+    if (!Object.values(thresholds).includes(count) || count <= (lastThreshold.get(id) ?? 0)) return;
+    lastThreshold.set(id, count);
+    effects.querySelector(`[data-anatomy-id="${id}"]`)?.remove();
+    if (count === thresholds.bats) {
+      celebrate('hundred-jabs');
+      return;
+    }
     const [x, y] = geometry[id];
     const effect = document.createElementNS(svg.namespaceURI, 'g');
-    effect.classList.add(count === 5 ? 'jab-drop' : 'jab-splatter');
+    effect.dataset.anatomyId = id;
+    const { width, height } = svg.viewBox.baseVal;
     const addDrop = (cx, cy, rx, ry, angle) => {
       const drop = document.createElementNS(svg.namespaceURI, 'ellipse');
       for (const [key, value] of Object.entries({ cx, cy, rx, ry, transform: `rotate(${angle} ${cx} ${cy})` })) {
@@ -191,10 +200,14 @@
       }
       effect.append(drop);
     };
-    if (count === 5) {
+    let duration;
+    if (count === thresholds.drip) {
+      effect.classList.add('jab-drop');
+      duration = 1800;
       addDrop(x, y + 13, 6, 10, 0);
-    } else {
-      const { width, height } = svg.viewBox.baseVal;
+    } else if (count === thresholds.splatter) {
+      effect.classList.add('jab-splatter');
+      duration = 2800;
       for (let i = 0; i < 44; i++) {
         const angle = Math.random() * Math.PI * 2;
         const distance = Math.random();
@@ -203,14 +216,28 @@
         const size = 5 + Math.random() * 26 * (1 - distance);
         addDrop(cx, cy, size, size * (.35 + Math.random()), angle * 180 / Math.PI);
       }
+    } else {
+      effect.classList.add('jab-wash');
+      duration = 4800;
+      const gradient = document.createElementNS(svg.namespaceURI, 'radialGradient');
+      gradient.id = `wash-${id}`;
+      gradient.setAttribute('cx', `${100 * x / width}%`);
+      gradient.setAttribute('cy', `${100 * y / height}%`);
+      for (const [offset, color, opacity] of [['0%', '#8d101b', '.66'], ['100%', '#42080e', '.28']]) {
+        const stop = document.createElementNS(svg.namespaceURI, 'stop');
+        stop.setAttribute('offset', offset);
+        stop.setAttribute('stop-color', color);
+        stop.setAttribute('stop-opacity', opacity);
+        gradient.append(stop);
+      }
       const wash = document.createElementNS(svg.namespaceURI, 'rect');
       wash.setAttribute('width', width);
       wash.setAttribute('height', height);
-      wash.classList.add('jab-wash');
-      effect.prepend(wash);
+      wash.setAttribute('fill', `url(#${gradient.id})`);
+      effect.append(gradient, wash);
     }
     effects.append(effect);
-    setTimeout(() => effect.remove(), count === 5 ? 1800 : 2800);
+    setTimeout(() => effect.remove(), duration);
   }
 
   function jab(id, x, y, onEmbedded) {
@@ -241,6 +268,8 @@
     clearJabFeedback();
     embedded.replaceChildren();
     effects.replaceChildren();
+    lastThreshold.clear();
+    document.querySelectorAll('[data-bat-reason="hundred-jabs"]').forEach(swarm => swarm.remove());
     syncPinnedStudyState();
     clearTimeout(rejectionTimer);
     svg.querySelector('.incorrect')?.classList.remove('incorrect');
@@ -356,23 +385,45 @@
     chanceNote.hidden = finished || selectedChances() === chanceLimit;
   }
 
-  function celebrate() {
-    if (reduced.matches) return;
+  function celebrate(reason) {
     const swarm = document.createElement('div');
     swarm.className = 'bat-swarm';
+    swarm.dataset.batReason = reason;
     swarm.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 40; i++) {
-      const bat = document.createElement('span');
-      bat.style.left = `${Math.random() * 100}%`;
-      bat.style.setProperty('--drift', `${Math.random() * 70 - 35}vw`);
-      bat.style.setProperty('--spin', `${Math.random() * 260 - 130}deg`);
-      bat.style.setProperty('--size', .6 + Math.random());
-      bat.style.animationDelay = `${Math.random() * .6}s`;
-      bat.style.animationDuration = `${2 + Math.random() * 1.3}s`;
-      swarm.append(bat);
+    const overload = reason === 'hundred-jabs';
+    if (overload || reduced.matches) {
+      const badge = document.createElement('div');
+      badge.className = 'bat-badge';
+      const motif = document.createElement('span');
+      badge.append(motif, overload ? 'VOODOO OVERLOAD · 100 JABS' : 'PERFECT 100');
+      swarm.append(badge);
+      setTimeout(() => badge.remove(), 3000);
     }
     document.body.append(swarm);
-    setTimeout(() => swarm.remove(), 4000);
+    if (reduced.matches) {
+      swarm.classList.add('bat-swarm-static');
+      setTimeout(() => swarm.remove(), 3000);
+      return;
+    }
+    function wave(count) {
+      if (!swarm.isConnected || reduced.matches) return;
+      for (let i = 0; i < count; i++) {
+        const bat = document.createElement('span');
+        bat.className = 'flying-bat';
+        bat.style.left = `${Math.random() * 100}%`;
+        bat.style.setProperty('--drift', `${Math.random() * 70 - 35}vw`);
+        bat.style.setProperty('--spin', `${Math.random() * 260 - 130}deg`);
+        bat.style.setProperty('--size', .6 + Math.random());
+        bat.style.animationDelay = `${Math.random() * .5}s`;
+        bat.style.animationDuration = `${2 + Math.random() * .7}s`;
+        bat.addEventListener('animationend', () => bat.remove(), { once: true });
+        swarm.append(bat);
+      }
+    }
+    wave(25);
+    setTimeout(() => wave(25), 1900);
+    setTimeout(() => wave(20), 3800);
+    setTimeout(() => swarm.remove(), 7000);
   }
 
   function finishQuiz() {
@@ -381,7 +432,7 @@
     prompt.textContent = turns === order.length ? 'PERFECT 100' : 'VOODOO COMPLETE';
     next.textContent = 'RUN IT AGAIN';
     document.querySelector('#quiz-attempts-row').hidden = true;
-    if (turns === order.length) celebrate();
+    if (turns === order.length) celebrate('perfect-score');
   }
 
   function nextQuestion() {
@@ -445,7 +496,7 @@
     embedded.querySelectorAll('[data-quiz-pin]').forEach(pin => pin.remove());
     effects.replaceChildren();
     syncPinnedStudyState();
-    document.querySelector('.bat-swarm')?.remove();
+    document.querySelectorAll('[data-bat-reason="perfect-score"]').forEach(swarm => swarm.remove());
     startQuiz();
   });
   window.render_game_to_text = () => JSON.stringify({
