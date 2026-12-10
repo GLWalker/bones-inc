@@ -172,9 +172,14 @@
     } else if (cue === 'hub') {
       grit('lowpass', 112, 0, 12.95, .28, 1.25, 1, 62);
       grit('lowpass', 165, 7.35, 5.6, .35, .58, .7, 54);
-      for (const [at, root] of [[1.5, 68], [4.5, 62], [9, 58]]) {
-        for (const [ratio, gain] of [[1, .15], [2.39, .071], [3.1, .044], [4.16, .022]]) {
-          tone('sine', root * ratio, at, Math.min(4.7 / Math.sqrt(ratio), 12.95 - at), gain, .025);
+      for (const [at, strike] of [[1.5, 112], [4.9, 112], [8.9, 112]]) {
+        grit('bandpass', 980, at, .16, .09, .008, 1.8, 410);
+        // Heavy bell: a long hum under a minor-third partial and short metal overtones.
+        for (const [ratio, gain, decay] of [
+          [.5, .20, 5.2], [1, .24, 4.6], [1.19, .12, 3.7],
+          [1.5, .07, 2.9], [2, .09, 2.3], [2.41, .045, 1.3], [3.04, .028, .72],
+        ]) {
+          tone('sine', strike * ratio, at, Math.min(decay, 12.95 - at), gain, .012);
         }
       }
     } else if (cue === 'riff') {
