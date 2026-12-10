@@ -224,13 +224,13 @@ window.BONES_UPPER_EXTREMITY = {
           "id": "radius",
           "name": "RADIUS",
           "bone": "Forearm",
-          "descriptor": "Lateral forearm bone"
+          "descriptor": "Lateral / thumb side"
         },
         {
           "id": "ulna",
           "name": "ULNA",
           "bone": "Forearm",
-          "descriptor": "Medial forearm bone"
+          "descriptor": "Medial / little-finger side"
         }
       ],
       "landmarks": [
@@ -271,14 +271,14 @@ window.BONES_UPPER_EXTREMITY = {
           "descriptor": "Proximal"
         },
         {
-          "id": "coronoid-process",
-          "name": "CORONOID PROCESS",
+          "id": "trochlear-notch",
+          "name": "TROCHLEAR NOTCH",
           "bone": "Ulna",
           "descriptor": "Proximal"
         },
         {
-          "id": "trochlear-notch",
-          "name": "TROCHLEAR NOTCH",
+          "id": "coronoid-process",
+          "name": "CORONOID PROCESS",
           "bone": "Ulna",
           "descriptor": "Proximal"
         },

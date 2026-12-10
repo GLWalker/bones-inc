@@ -2,8 +2,14 @@
   const plateId = document.body.dataset.plate;
   const plate = window.BONES_UPPER_EXTREMITY.plates.find(({ id }) => id === plateId);
   const geometry = window.BONES_UPPER_EXTREMITY_TARGETS[plateId];
-  const items = [...plate.bones, ...plate.landmarks];
+  const items = plateId === 'radius-ulna'
+    ? plate.bones.flatMap(bone => [bone, ...plate.landmarks.filter(item => item.bone.toLowerCase() === bone.id)])
+    : [...plate.bones, ...plate.landmarks];
   const pool = items.filter(({ id }) => Object.hasOwn(geometry, id));
+  const regions = pool.flatMap(item => {
+    const hitAreas = geometry[item.id];
+    return (Array.isArray(hitAreas[0]) ? hitAreas : [hitAreas]).map(ellipse => ({ item, ellipse }));
+  });
   const canvas = document.querySelector('.plate-canvas');
   const svg = canvas.querySelector('svg');
   const pin = canvas.querySelector('.jab-pin');
@@ -195,8 +201,9 @@
     const count = (pinCounts.get(id) ?? 0) + 1;
     if (count === 1) syncPinnedStudyState();
     else pinCounts.set(id, count);
-    updateCountdown(id, count);
-    punctureEffect(id, count);
+    const { e: x, f: y } = pendingPin.transform.baseVal.getItem(0).matrix;
+    updateCountdown(id, count, x, y);
+    punctureEffect(id, count, x, y);
     pendingPin = null;
     canvas.classList.remove('pin-active', 'jab');
     const onEmbedded = pendingFeedback;
@@ -204,14 +211,13 @@
     onEmbedded?.();
   }
 
-  function updateCountdown(id, count) {
+  function updateCountdown(id, count, x, y) {
     countdown.getAnimations().forEach(animation => animation.cancel());
     if (count < thresholds.countdown || count >= thresholds.bats || lastThreshold.get(id) === thresholds.bats) {
       countdown.remove();
       return;
     }
     const remaining = thresholds.bats - count;
-    const [x, y] = geometry[id];
     const { width, height } = svg.viewBox.baseVal;
     const side = x < width / 2 ? 1 : -1;
     countdown.setAttribute('x', x + side * 44);
@@ -226,7 +232,7 @@
     window.BonesAudio?.play('countdown', remaining);
   }
 
-  function punctureEffect(id, count) {
+  function punctureEffect(id, count, x, y) {
     if (![thresholds.drip, thresholds.splatter, thresholds.wash, thresholds.bloodRun, thresholds.bats].includes(count) ||
         count <= (lastThreshold.get(id) ?? 0)) return;
     lastThreshold.set(id, count);
@@ -235,7 +241,6 @@
       celebrate('hundred-jabs');
       return;
     }
-    const [x, y] = geometry[id];
     const effect = document.createElementNS(svg.namespaceURI, 'g');
     effect.dataset.anatomyId = id;
     const { width, height } = svg.viewBox.baseVal;
@@ -384,7 +389,7 @@
   }
   syncPinnedStudyState();
 
-  for (const item of pool) {
+  for (const { item, ellipse } of regions) {
     const target = document.createElementNS(svg.namespaceURI, 'g');
     target.classList.add('anatomy-target');
     target.dataset.anatomyId = item.id;
@@ -392,7 +397,7 @@
     target.setAttribute('tabindex', '0');
     const label = `${item.name}, ${item.bone}`;
     target.setAttribute('aria-label', label);
-    const [cx, cy, rx, ry] = geometry[item.id];
+    const [cx, cy, rx, ry] = ellipse;
     const hit = document.createElementNS(svg.namespaceURI, 'ellipse');
     hit.classList.add('target-hit-area');
     for (const [key, value] of Object.entries({ cx, cy, rx, ry })) hit.setAttribute(key, value);
@@ -552,7 +557,8 @@
       study.hidden = quiz;
       list.closest('aside').hidden = quiz;
       svg.querySelectorAll('.anatomy-target').forEach((target, i) => {
-        target.setAttribute('aria-label', quiz ? `Jab target ${i + 1}` : `${pool[i].name}, ${pool[i].bone}`);
+        const { item } = regions[i];
+        target.setAttribute('aria-label', quiz ? `Jab target ${i + 1}` : `${item.name}, ${item.bone}`);
       });
       if (quiz) startQuiz();
       else {

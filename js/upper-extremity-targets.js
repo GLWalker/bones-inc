@@ -1,4 +1,4 @@
-// Ellipses in original plate coordinates: cx, cy, rx, ry.
+// Each ID has one ellipse or an array of ellipses in plate coordinates: cx, cy, rx, ry.
 window.BONES_UPPER_EXTREMITY_TARGETS = {
   'shoulder-girdle': {
     clavicle: [445, 247, 54, 17],
@@ -36,20 +36,21 @@ window.BONES_UPPER_EXTREMITY_TARGETS = {
     'coronoid-fossa': [506, 897, 10, 13],
   },
   'radius-ulna': {
-    radius: [155, 521, 16, 90],
-    ulna: [611, 517, 17, 90],
-    'radius-head': [1023, 475, 55, 24],
-    'radius-neck': [1023, 529, 25, 15],
-    'radial-tuberosity': [1042, 594, 20, 27],
+    // Whole-bone markers use the first complete drawing of each bone; shafts use the second.
+    radius: [156, 514, 17, 126],
+    ulna: [609, 510, 19, 146],
+    'radius-head': [[174, 159, 39, 17], [370, 159, 35, 16], [1023, 475, 53, 24], [1217, 475, 43, 17]],
+    'radius-neck': [[171, 201, 16, 13], [367, 199, 15, 12], [1023, 529, 24, 15], [1217, 530, 21, 15]],
+    'radial-tuberosity': [[195, 250, 12, 20], [335, 248, 11, 17], [1044, 595, 18, 27], [1278, 582, 10, 19]],
     'radius-body': [377, 553, 18, 83],
     'ulna-body': [807, 551, 17, 83],
-    'olecranon-process': [1219, 107, 37, 18],
-    'coronoid-process': [1080, 281, 21, 17],
-    'trochlear-notch': [1205, 191, 36, 41],
+    'olecranon-process': [[625, 104, 25, 11], [853, 117, 20, 12], [1219, 107, 37, 18]],
+    'coronoid-process': [[613, 219, 14, 10], [779, 218, 13, 10], [1080, 281, 21, 17]],
+    'trochlear-notch': [[628, 161, 22, 24], [1205, 191, 36, 41]],
     'radial-notch': [1219, 293, 17, 24],
-    'radial-styloid-process': [971, 913, 12, 20],
-    'ulna-head': [1254, 879, 44, 25],
-    'ulnar-styloid-process': [1279, 933, 12, 21],
+    'radial-styloid-process': [[120, 933, 9, 18], [393, 935, 9, 18], [971, 913, 12, 20]],
+    'ulna-head': [[608, 937, 24, 13], [805, 944, 18, 12], [1254, 879, 44, 25]],
+    'ulnar-styloid-process': [[608, 969, 8, 11], [825, 972, 8, 12], [1279, 937, 11, 19]],
   },
   'wrist-hand': {
     scaphoid: [730, 205, 33, 21],
