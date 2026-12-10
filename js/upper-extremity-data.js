@@ -409,12 +409,6 @@ window.BONES_UPPER_EXTREMITY = {
       ],
       "landmarks": [
         {
-          "id": "hook-of-hamate",
-          "name": "HOOK OF HAMATE",
-          "bone": "Hamate",
-          "descriptor": "Hamate landmark"
-        },
-        {
           "id": "metacarpal-head",
           "name": "METACARPAL HEAD",
           "bone": "Metacarpal",

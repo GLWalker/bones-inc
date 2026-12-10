@@ -492,6 +492,23 @@
   font: 700 .84rem/1.15 "Arial Black", Impact, sans-serif;
 }
 .jab-tooltip.is-fading { opacity: 0; }
+.jab-effects { pointer-events: none; fill: #770e16; }
+.jab-drop { animation: puncture-drop 1.8s ease-out both; }
+.jab-drop ellipse { stroke: #ae3436; stroke-width: 1.5; }
+.jab-splatter { animation: puncture-splatter 2.8s ease-out both; }
+.jab-splatter ellipse:nth-child(3n) { fill: #3b090e; }
+.jab-wash { fill: #570911; opacity: .3; }
+@keyframes puncture-drop {
+  0% { opacity: .95; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(28px); }
+}
+@keyframes puncture-splatter {
+  0%, 25% { opacity: .88; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jab-drop, .jab-splatter { animation: none; opacity: .75; }
+}
 .target-row.is-pinned {
   box-shadow: inset 3px 0 #923d36;
   background: #281413;

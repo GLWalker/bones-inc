@@ -31,6 +31,7 @@
   let finished = false;
   let solved = false;
   let pinTimer;
+  let advanceTimer;
   let pendingPin;
   let rejectionTimer;
   let pendingFeedback;
@@ -43,6 +44,9 @@
   const embedded = document.createElementNS(svg.namespaceURI, 'g');
   embedded.classList.add('embedded-pins');
   embedded.setAttribute('aria-hidden', 'true');
+  const effects = document.createElementNS(svg.namespaceURI, 'g');
+  effects.classList.add('jab-effects');
+  effects.setAttribute('aria-hidden', 'true');
   const active = document.createElementNS(svg.namespaceURI, 'foreignObject');
   for (const [key, value] of Object.entries({ x: -132, y: -11, width: 132, height: 24 })) {
     active.setAttribute(key, value);
@@ -165,12 +169,48 @@
     clearTimeout(pinTimer);
     if (!pendingPin) return;
     embedded.append(pendingPin);
+    punctureEffect(pendingPin.dataset.anatomyId);
     pendingPin = null;
     syncPinnedStudyState();
     canvas.classList.remove('pin-active', 'jab');
     const onEmbedded = pendingFeedback;
     pendingFeedback = null;
     onEmbedded?.();
+  }
+
+  function punctureEffect(id) {
+    const count = [...embedded.children].filter(pin => pin.dataset.anatomyId === id).length;
+    if (count !== 5 && count !== 10) return;
+    const [x, y] = geometry[id];
+    const effect = document.createElementNS(svg.namespaceURI, 'g');
+    effect.classList.add(count === 5 ? 'jab-drop' : 'jab-splatter');
+    const addDrop = (cx, cy, rx, ry, angle) => {
+      const drop = document.createElementNS(svg.namespaceURI, 'ellipse');
+      for (const [key, value] of Object.entries({ cx, cy, rx, ry, transform: `rotate(${angle} ${cx} ${cy})` })) {
+        drop.setAttribute(key, value);
+      }
+      effect.append(drop);
+    };
+    if (count === 5) {
+      addDrop(x, y + 13, 6, 10, 0);
+    } else {
+      const { width, height } = svg.viewBox.baseVal;
+      for (let i = 0; i < 44; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random();
+        const cx = x + Math.cos(angle) * distance * width;
+        const cy = y + Math.sin(angle) * distance * height;
+        const size = 5 + Math.random() * 26 * (1 - distance);
+        addDrop(cx, cy, size, size * (.35 + Math.random()), angle * 180 / Math.PI);
+      }
+      const wash = document.createElementNS(svg.namespaceURI, 'rect');
+      wash.setAttribute('width', width);
+      wash.setAttribute('height', height);
+      wash.classList.add('jab-wash');
+      effect.prepend(wash);
+    }
+    effects.append(effect);
+    setTimeout(() => effect.remove(), count === 5 ? 1800 : 2800);
   }
 
   function jab(id, x, y, onEmbedded) {
@@ -200,6 +240,7 @@
     pendingFeedback = null;
     clearJabFeedback();
     embedded.replaceChildren();
+    effects.replaceChildren();
     syncPinnedStudyState();
     clearTimeout(rejectionTimer);
     svg.querySelector('.incorrect')?.classList.remove('incorrect');
@@ -285,8 +326,9 @@
         }
         if (solved) {
           completed++;
-          next.disabled = false;
           if (completed === order.length) finishQuiz();
+          else if (correct) advanceTimer = setTimeout(nextQuestion, 900);
+          else next.disabled = false;
         }
         updateQuizStats();
       }
@@ -299,7 +341,7 @@
     });
     svg.append(target);
   }
-  svg.append(embedded, active);
+  svg.append(embedded, effects, active);
 
   function selectedChances() {
     const { value } = chanceControl.querySelector(':checked');
@@ -335,6 +377,7 @@
 
   function finishQuiz() {
     finished = true;
+    next.disabled = false;
     prompt.textContent = turns === order.length ? 'PERFECT 100' : 'VOODOO COMPLETE';
     next.textContent = 'RUN IT AGAIN';
     document.querySelector('#quiz-attempts-row').hidden = true;
@@ -342,6 +385,7 @@
   }
 
   function nextQuestion() {
+    clearTimeout(advanceTimer);
     svg.querySelector('.correct')?.classList.remove('correct');
     current = order[completed];
     remaining = chanceLimit = selectedChances();
@@ -369,6 +413,7 @@
     mode.addEventListener('click', () => {
       const quiz = mode.dataset.mode === 'quiz';
       if (quiz === Boolean(current)) return;
+      clearTimeout(advanceTimer);
       for (const button of modes) {
         button.classList.toggle('active', button === mode);
         button.setAttribute('aria-pressed', String(button === mode));
@@ -398,6 +443,7 @@
     }
     finishJab();
     embedded.querySelectorAll('[data-quiz-pin]').forEach(pin => pin.remove());
+    effects.replaceChildren();
     syncPinnedStudyState();
     document.querySelector('.bat-swarm')?.remove();
     startQuiz();
