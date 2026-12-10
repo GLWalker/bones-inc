@@ -189,26 +189,28 @@
         }
       }
     } else if (cue === 'riff') {
-      // Original low-register phrase with detuned strings and an overdriven cabinet filter.
+      // Original low pedal with clipped pick attacks and ringing chord accents.
       const drive = context.createWaveShaper();
       drive.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(4 * (i / 511.5 - 1)));
       drive.oversample = '2x';
       const cabinet = context.createBiquadFilter();
       cabinet.type = 'lowpass';
-      cabinet.frequency.value = 1550;
+      cabinet.frequency.value = 1820;
       cabinet.Q.value = .65;
       drive.connect(cabinet).connect(bus);
-      for (const [at, midi, interval, duration] of [
-        [0, 40, 7, 1.18], [1.03, 40, 7, .54], [1.61, 46, 6, .62],
-        [2.31, 43, 7, .72], [3.1, 39, 7, .48], [3.61, 40, 7, .47],
-        [4.12, 37, 7, .86], [5.05, 40, 7, 1.87],
+      for (const [at, midi, duration, muted = false] of [
+        [0, 39, .69], [.72, 39, .16, true], [1, 39, .18, true],
+        [1.26, 42, .35], [1.74, 39, .16, true], [2.02, 39, .19, true],
+        [2.28, 36, .69], [3.04, 39, .18, true], [3.27, 39, .18, true],
+        [3.62, 38, .48], [4.18, 39, .18, true], [4.46, 39, .16, true],
+        [4.72, 42, .31], [5.17, 39, 1.75],
       ]) {
         const root = 440 * 2 ** ((midi - 69) / 12);
         tone('sawtooth', root, at, duration, .22, .016, drive, -6);
         tone('sawtooth', root, at + .008, duration - .008, .20, .02, drive, 7);
-        tone('triangle', root * 2 ** (interval / 12), at, duration, .23, .014, drive);
-        tone('sine', root / 2, at, duration, .17, .024);
-        grit('bandpass', 880, at, .057, .12, .004, .65, 430);
+        if (!muted) tone('triangle', root * 2 ** (7 / 12), at + .012, duration - .012, .24, .014, drive);
+        tone('sine', root / 2, at, duration, muted ? .10 : .15, .014);
+        grit('bandpass', 1200, at, .048, muted ? .21 : .13, .003, .8, 510);
       }
     }
     if (!sources.length) {
