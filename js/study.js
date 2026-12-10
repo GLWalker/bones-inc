@@ -171,6 +171,7 @@
     clearTimeout(pinTimer);
     if (!pendingPin) return;
     embedded.append(pendingPin);
+    window.BonesAudio?.play('impact', pendingPin.dataset.jabResult, reduced.matches);
     punctureEffect(pendingPin.dataset.anatomyId);
     pendingPin = null;
     syncPinnedStudyState();
@@ -202,10 +203,12 @@
     };
     let duration;
     if (count === thresholds.drip) {
+      window.BonesAudio?.play('drip');
       effect.classList.add('jab-drop');
       duration = 1800;
       addDrop(x, y + 13, 6, 10, 0);
     } else if (count === thresholds.splatter) {
+      window.BonesAudio?.play('splatter');
       effect.classList.add('jab-splatter');
       duration = 2800;
       for (let i = 0; i < 44; i++) {
@@ -217,6 +220,7 @@
         addDrop(cx, cy, size, size * (.35 + Math.random()), angle * 180 / Math.PI);
       }
     } else {
+      window.BonesAudio?.play('wash');
       effect.classList.add('jab-wash');
       duration = 4800;
       const gradient = document.createElementNS(svg.namespaceURI, 'radialGradient');
@@ -240,7 +244,7 @@
     setTimeout(() => effect.remove(), duration);
   }
 
-  function jab(id, x, y, onEmbedded) {
+  function jab(id, x, y, onEmbedded, result = 'study') {
     pendingFeedback = null;
     finishJab();
     clearJabFeedback();
@@ -251,6 +255,8 @@
     pendingPin = active.cloneNode(true);
     pendingPin.classList.replace('active-pin', 'embedded-pin');
     pendingPin.dataset.anatomyId = id;
+    pendingPin.dataset.jabResult = result;
+    window.BonesAudio?.play('strike', result, reduced.matches);
     if (current) pendingPin.dataset.quizPin = '';
     if (reduced.matches) {
       finishJab();
@@ -341,7 +347,7 @@
         solved = correct || remaining === 0;
         clearTimeout(rejectionTimer);
         svg.querySelector('.incorrect')?.classList.remove('incorrect');
-        jab(item.id, cx, cy);
+        jab(item.id, cx, cy, null, correct ? 'correct' : 'miss');
         if (correct) {
           target.classList.add('correct');
           reveal(answer, item, 'CORRECT');
@@ -386,6 +392,7 @@
   }
 
   function celebrate(reason) {
+    window.BonesAudio?.play('riff');
     const swarm = document.createElement('div');
     swarm.className = 'bat-swarm';
     swarm.dataset.batReason = reason;

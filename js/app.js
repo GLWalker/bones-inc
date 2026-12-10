@@ -51,11 +51,22 @@
     target.addEventListener('focus', () => setLabel(target.dataset.region));
     target.addEventListener('blur', () => setLabel('Pick a region'));
 
-    target.addEventListener('click', (event) => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  });
 
-      event.preventDefault();
-      const href = target.getAttribute('href');
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('.target, .region-grid a');
+    if (!target || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const href = target.getAttribute('href');
+    if (!href) return;
+    const animated = target.matches('.target') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const audible = window.BonesAudio?.door(href);
+    if (!animated && !audible) {
+      clearTimeout(navTimer);
+      return;
+    }
+    event.preventDefault();
+    if (animated) {
       const svg = target.closest('svg');
       const box = svg.getBoundingClientRect();
       const clientX = event.clientX || (box.left + box.width / 2);
@@ -66,11 +77,10 @@
       void stage.offsetWidth;
       stage.classList.add('jab');
       setLabel(`JABBED: ${target.dataset.region}`);
-
-      clearTimeout(navTimer);
-      navTimer = setTimeout(() => {
-        window.location.href = href;
-      }, 360);
-    });
+    }
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => {
+      window.location.href = href;
+    }, audible ? 480 : 360);
   });
 })();

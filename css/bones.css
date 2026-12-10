@@ -72,6 +72,26 @@ a { color: inherit; }
   gap: 20px;
 }
 
+.sound-controls {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.sound-toggle {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  color: var(--bone-bright);
+  font: 700 .65rem "Arial Black", Impact, sans-serif;
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+.sound-toggle[aria-pressed="false"] { border-color: var(--rust-hot); }
+.sound-toggle:hover { background: var(--rust); }
+.sound-toggle:focus-visible { outline: 2px solid var(--bone-bright); outline-offset: 2px; }
+
 .brand {
   text-decoration: none;
   display: inline-flex;
