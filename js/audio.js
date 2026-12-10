@@ -163,6 +163,12 @@
       tone('sawtooth', 48, 0, 1.9, .09, .49);
       tone('triangle', 51, 0, 1.8, .18, .5);
       grit('lowpass', 190, 0, 1.92, .48, .64, .7, 95);
+    } else if (cue === 'countdown') {
+      const final = result === 1;
+      const frequency = final ? 44 : result <= 5 ? 57 : 75;
+      tone('triangle', frequency, 0, final ? .24 : .15, final ? .22 : .15);
+      tone('sine', frequency * 2.63, .008, .105, .065);
+      if (final) tone('triangle', frequency * 1.414, .025, .19, .13);
     } else if (cue === 'door') {
       grit('bandpass', 170, 0, .235, .68, .05, 5, 780);
       tone('triangle', 113, .013, .223, .18, .062);

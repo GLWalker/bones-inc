@@ -518,6 +518,39 @@
 .jab-splatter { animation: puncture-splatter 2.8s ease-out both; }
 .jab-splatter ellipse:nth-child(3n) { fill: #3b090e; }
 .jab-wash { animation: puncture-wash 4.8s ease-in-out both; }
+.jab-blood-run { animation: blood-run-fade 5.8s ease-in-out both; }
+.jab-blood-stream {
+  fill: #790d1a;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: blood-run-grow 3.8s cubic-bezier(.19,.61,.35,1) var(--run-delay) both;
+}
+.jab-blood-stream:nth-child(3n) { fill: #4b090e; }
+.jab-blood-stream path { stroke: #2f070c; stroke-width: .13; vector-effect: non-scaling-stroke; }
+@keyframes blood-run-grow {
+  0% { transform: scaleY(.025); }
+  27% { transform: scaleY(.38); }
+  100% { transform: scaleY(1); }
+}
+@keyframes blood-run-fade {
+  0%, 69% { opacity: .72; }
+  100% { opacity: 0; }
+}
+.jab-countdown {
+  pointer-events: none;
+  text-anchor: middle;
+  fill: var(--bone-bright);
+  stroke: #180a09;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font: 900 52px Impact, Haettenschweiler, "Arial Narrow", sans-serif;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.jab-countdown:is([data-remaining="7"], [data-remaining="6"], [data-remaining="5"]) { fill: #d79880; }
+.jab-countdown:is([data-remaining="4"], [data-remaining="3"], [data-remaining="2"]) { fill: #c65c4a; }
+.jab-countdown[data-remaining="1"] { fill: #af3229; }
 @keyframes puncture-wash {
   0%, 100% { opacity: 0; }
   9%, 40% { opacity: .83; }
@@ -532,6 +565,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .jab-drop, .jab-splatter, .jab-wash { animation: none; opacity: .75; }
+  .jab-blood-run, .jab-blood-stream { animation: none; }
+  .jab-blood-run { opacity: .72; }
 }
 .target-row.is-pinned {
   box-shadow: inset 3px 0 #923d36;

@@ -39,8 +39,9 @@
   let fadeTimer;
   let removeTimer;
   const rows = new Map();
-  const thresholds = { drip: 5, splatter: 10, wash: 20, bats: 100 };
+  const thresholds = { drip: 5, splatter: 10, wash: 20, reversePins: 50, bloodRun: 75, countdown: 90, bats: 100 };
   const lastThreshold = new Map();
+  const pinCounts = new Map();
   const studyPanel = list.closest('aside');
   const listHeader = studyPanel.querySelector('.target-panel-head');
   const embedded = document.createElementNS(svg.namespaceURI, 'g');
@@ -49,6 +50,9 @@
   const effects = document.createElementNS(svg.namespaceURI, 'g');
   effects.classList.add('jab-effects');
   effects.setAttribute('aria-hidden', 'true');
+  const countdown = document.createElementNS(svg.namespaceURI, 'text');
+  countdown.classList.add('jab-countdown');
+  countdown.setAttribute('aria-hidden', 'true');
   const active = document.createElementNS(svg.namespaceURI, 'foreignObject');
   for (const [key, value] of Object.entries({ x: -132, y: -11, width: 132, height: 24 })) {
     active.setAttribute(key, value);
@@ -63,13 +67,17 @@
   canvas.after(clearPins);
 
   function syncPinnedStudyState() {
-    const pinnedIds = new Set(Array.from(embedded.children, (pin) => pin.dataset.anatomyId));
+    pinCounts.clear();
+    for (const pin of embedded.children) {
+      const id = pin.dataset.anatomyId;
+      pinCounts.set(id, (pinCounts.get(id) ?? 0) + 1);
+    }
     for (const [id, row] of rows) {
-      const pinned = pinnedIds.has(id);
+      const pinned = pinCounts.has(id);
       row.classList.toggle('is-pinned', pinned);
       row.querySelector('.pinned-label').hidden = !pinned;
     }
-    targetCount.textContent = `${pinnedIds.size} / ${pool.length} PINNED`;
+    targetCount.textContent = `${pinCounts.size} / ${pool.length} PINNED`;
   }
 
   function reveal(output, item, result = '') {
@@ -116,9 +124,19 @@
     ];
     const overflow = ([px, py]) => Math.max(0, left - px) + Math.max(0, px + width - right) +
       Math.max(0, top - py) + Math.max(0, py + height - bottom);
-    const [px, py] = positions.reduce((best, candidate) => overflow(candidate) < overflow(best) ? candidate : best);
-    tag.style.left = `${Math.max(left, Math.min(right - width, px)) - plateBounds.left}px`;
-    tag.style.top = `${Math.max(top, Math.min(bottom - height, py)) - plateBounds.top}px`;
+    const clamp = ([px, py]) => [Math.max(left, Math.min(right - width, px)), Math.max(top, Math.min(bottom - height, py))];
+    const numberBounds = countdown.isConnected ? countdown.getBoundingClientRect() : null;
+    function placementCost(position) {
+      if (!numberBounds) return overflow(position);
+      const [px, py] = clamp(position);
+      const overlap = px < numberBounds.right + 4 && px + width > numberBounds.left - 4 &&
+        py < numberBounds.bottom + 4 && py + height > numberBounds.top - 4;
+      return overflow(position) + (overlap ? 10000 : 0);
+    }
+    const best = positions.reduce((best, candidate) => placementCost(candidate) < placementCost(best) ? candidate : best);
+    const [px, py] = clamp(best);
+    tag.style.left = `${px - plateBounds.left}px`;
+    tag.style.top = `${py - plateBounds.top}px`;
     tag.style.visibility = height <= bottom - top ? '' : 'hidden';
   }
 
@@ -162,8 +180,9 @@
   window.visualViewport?.addEventListener('resize', positionJabTooltip);
   window.visualViewport?.addEventListener('scroll', positionJabTooltip);
 
-  function pinPose(x, y, variation = 0) {
-    const angle = (x < svg.viewBox.baseVal.width / 2 ? 162 : 18) + variation;
+  function pinPose(x, y, variation = 0, alternate = false) {
+    const normal = x < svg.viewBox.baseVal.width / 2 ? 162 : 18;
+    const angle = (alternate ? 180 - normal : normal) + variation;
     return `translate(${x} ${y}) rotate(${angle})`;
   }
 
@@ -172,18 +191,44 @@
     if (!pendingPin) return;
     embedded.append(pendingPin);
     window.BonesAudio?.play('impact', pendingPin.dataset.jabResult, reduced.matches);
-    punctureEffect(pendingPin.dataset.anatomyId);
+    const id = pendingPin.dataset.anatomyId;
+    const count = (pinCounts.get(id) ?? 0) + 1;
+    if (count === 1) syncPinnedStudyState();
+    else pinCounts.set(id, count);
+    updateCountdown(id, count);
+    punctureEffect(id, count);
     pendingPin = null;
-    syncPinnedStudyState();
     canvas.classList.remove('pin-active', 'jab');
     const onEmbedded = pendingFeedback;
     pendingFeedback = null;
     onEmbedded?.();
   }
 
-  function punctureEffect(id) {
-    const count = [...embedded.children].filter(pin => pin.dataset.anatomyId === id).length;
-    if (!Object.values(thresholds).includes(count) || count <= (lastThreshold.get(id) ?? 0)) return;
+  function updateCountdown(id, count) {
+    countdown.getAnimations().forEach(animation => animation.cancel());
+    if (count < thresholds.countdown || count >= thresholds.bats || lastThreshold.get(id) === thresholds.bats) {
+      countdown.remove();
+      return;
+    }
+    const remaining = thresholds.bats - count;
+    const [x, y] = geometry[id];
+    const { width, height } = svg.viewBox.baseVal;
+    const side = x < width / 2 ? 1 : -1;
+    countdown.setAttribute('x', x + side * 44);
+    countdown.setAttribute('y', Math.max(65, Math.min(y - 14, height - 25)));
+    countdown.setAttribute('data-remaining', remaining);
+    countdown.textContent = remaining;
+    if (!countdown.isConnected) svg.append(countdown);
+    if (!reduced.matches) countdown.animate(
+      [{ opacity: .5, transform: 'scale(1.22)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: 180, easing: 'ease-out' },
+    );
+    window.BonesAudio?.play('countdown', remaining);
+  }
+
+  function punctureEffect(id, count) {
+    if (![thresholds.drip, thresholds.splatter, thresholds.wash, thresholds.bloodRun, thresholds.bats].includes(count) ||
+        count <= (lastThreshold.get(id) ?? 0)) return;
     lastThreshold.set(id, count);
     effects.querySelector(`[data-anatomy-id="${id}"]`)?.remove();
     if (count === thresholds.bats) {
@@ -219,7 +264,7 @@
         const size = 5 + Math.random() * 26 * (1 - distance);
         addDrop(cx, cy, size, size * (.35 + Math.random()), angle * 180 / Math.PI);
       }
-    } else {
+    } else if (count === thresholds.wash) {
       window.BonesAudio?.play('wash');
       effect.classList.add('jab-wash');
       duration = 4800;
@@ -239,6 +284,29 @@
       wash.setAttribute('height', height);
       wash.setAttribute('fill', `url(#${gradient.id})`);
       effect.append(gradient, wash);
+    } else {
+      effect.classList.add('jab-blood-run');
+      duration = 5800;
+      for (let i = 0; i < 9; i++) {
+        const start = width * (i + .55) / 9;
+        const size = 19 + Math.random() * 21;
+        const length = height * (.24 + Math.random() * .55);
+        const stream = document.createElementNS(svg.namespaceURI, 'g');
+        stream.classList.add('jab-blood-stream');
+        stream.style.setProperty('--run-delay', `${i * .085}s`);
+        const ink = document.createElementNS(svg.namespaceURI, 'path');
+        ink.setAttribute('d', 'M-1.45 0 H1.6 C1.45 .20 .55 .12 .38 .40 ' +
+          'C.20 .64 .61 .77 .42 .91 C.30 1.02 -.27 1.03 -.39 .92 ' +
+          'C-.54 .80 -.18 .68 -.44 .42 C-.66 .19 -1.33 .25 -1.45 0 Z');
+        ink.setAttribute('transform', `translate(${start} 0) scale(${size} ${length})`);
+        const trailing = document.createElementNS(svg.namespaceURI, 'ellipse');
+        trailing.setAttribute('cx', start + size * .13);
+        trailing.setAttribute('cy', length * 1.08);
+        trailing.setAttribute('rx', size * .15);
+        trailing.setAttribute('ry', size * .33);
+        stream.append(ink, trailing);
+        effect.append(stream);
+      }
     }
     effects.append(effect);
     setTimeout(() => effect.remove(), duration);
@@ -250,7 +318,8 @@
     clearJabFeedback();
     pendingFeedback = onEmbedded;
     const offsets = [0, -9, 9, -17, 17, -5, 5, -13, 13, -21, 21];
-    const pose = pinPose(x, y, offsets[embedded.childElementCount % offsets.length]);
+    const alternate = (pinCounts.get(id) ?? 0) >= thresholds.reversePins;
+    const pose = pinPose(x, y, offsets[embedded.childElementCount % offsets.length], alternate);
     active.setAttribute('transform', pose);
     pendingPin = active.cloneNode(true);
     pendingPin.classList.replace('active-pin', 'embedded-pin');
@@ -274,6 +343,7 @@
     clearJabFeedback();
     embedded.replaceChildren();
     effects.replaceChildren();
+    countdown.remove();
     lastThreshold.clear();
     document.querySelectorAll('[data-bat-reason="hundred-jabs"]').forEach(swarm => swarm.remove());
     syncPinnedStudyState();
@@ -502,6 +572,7 @@
     finishJab();
     embedded.querySelectorAll('[data-quiz-pin]').forEach(pin => pin.remove());
     effects.replaceChildren();
+    countdown.remove();
     syncPinnedStudyState();
     document.querySelectorAll('[data-bat-reason="perfect-score"]').forEach(swarm => swarm.remove());
     startQuiz();
