@@ -56,43 +56,37 @@ window.BONES_UPPER_EXTREMITY = {
         },
         {
           "id": "acromion",
-          "name": "ACROMION",
+          "name": "ACROMION OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular landmark"
         },
         {
           "id": "coracoid-process",
-          "name": "CORACOID PROCESS",
+          "name": "CORACOID PROCESS OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Raised projection"
         },
         {
           "id": "glenoid-cavity",
-          "name": "GLENOID CAVITY",
+          "name": "GLENOID CAVITY OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular landmark"
         },
         {
           "id": "infraglenoid-tubercle",
-          "name": "INFRAGLENOID TUBERCLE",
+          "name": "INFRAGLENOID TUBERCLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular tubercle"
         },
         {
           "id": "supraglenoid-tubercle",
-          "name": "SUPRAGLENOID TUBERCLE",
+          "name": "SUPRAGLENOID TUBERCLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular tubercle"
         },
         {
           "id": "inferior-angle",
           "name": "INFERIOR ANGLE OF SCAPULA",
-          "bone": "Scapula",
-          "descriptor": "Scapular corner"
-        },
-        {
-          "id": "medial-angle",
-          "name": "MEDIAL ANGLE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular corner"
         },
@@ -113,6 +107,12 @@ window.BONES_UPPER_EXTREMITY = {
           "name": "DORSAL SURFACE OF SCAPULA",
           "bone": "Scapula",
           "descriptor": "Scapular surface"
+        },
+        {
+          "id": "body-of-scapula",
+          "name": "BODY OF SCAPULA",
+          "bone": "Scapula",
+          "descriptor": "Broad central portion"
         }
       ]
     },

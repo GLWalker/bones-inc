@@ -10,11 +10,13 @@ window.BONES_UPPER_EXTREMITY_TARGETS = {
     acromion: [1340, 319, 40, 17],
     'coracoid-process': [245, 343, 24, 14],
     'glenoid-cavity': [210, 480, 21, 53],
+    'supraglenoid-tubercle': [212, 400, 12, 9],
     'infraglenoid-tubercle': [219, 574, 13, 12],
     'inferior-angle': [884, 944, 16, 20],
     'superior-angle': [607, 333, 12, 12],
     'costal-surface': [488, 523, 54, 38],
     'dorsal-surface': [967, 642, 50, 48],
+    'body-of-scapula': [520, 795, 31, 28],
   },
   humerus: {
     humerus: [478, 654, 33, 103],
